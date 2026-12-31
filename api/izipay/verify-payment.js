@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
   try {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-    if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: 'Ingresa el correo usado durante el pago.' });
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Ingresa el correo usado durante el pago.' });
     const sql = database();
     const rows = await sql.query("SELECT id FROM billing_subscriptions WHERE lower(payer_email) = $1 AND upper(status) = 'ACTIVE' AND next_billing_at > now() LIMIT 1", [email]);
     if (!rows.length) return res.status(402).json({ error: 'Aún no encontramos un pago confirmado para ese correo. Verifica que utilizaste el mismo correo del pago.' });
